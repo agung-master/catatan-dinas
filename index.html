@@ -595,6 +595,10 @@ body.login-active{overflow:hidden;height:100vh;height:100dvh;min-height:0;paddin
   #confirmModal .modal-content{border-radius:20px}
 }
 .app-header{will-change:transform}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.login-error{display:none;text-align:left;margin-top:4px;padding:10px 12px;border-radius:10px;font-size:12px;font-weight:600;line-height:1.4;color:#ffb3bd;background:rgba(255,107,122,.12);border:1px solid rgba(255,107,122,.4)}
+.login-error.show{display:block;animation:shake .4s ease}
+.login-card input.invalid{border-color:#ff6b7a!important;box-shadow:0 0 0 3px rgba(255,107,122,.18)!important}
 </style>
 </head>
 <body class="login-active">
@@ -622,6 +626,7 @@ body.login-active{overflow:hidden;height:100vh;height:100dvh;min-height:0;paddin
           <button type="button" onclick="togglePasswordVisibility()" id="btnTogglePass" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;padding:5px;">👁️</button>
         </div>
       </div>
+      <div class="login-error" id="loginError" role="alert"></div>
       <button class="matrix-btn" id="btnLogin" onclick="doLogin()">MASUK</button>
       <div class="matrix-footer">SECURED SYSTEM v4.0<br><strong>Agung Prakosa</strong></div>
     </div>
@@ -883,7 +888,6 @@ body.login-active{overflow:hidden;height:100vh;height:100dvh;min-height:0;paddin
     <img id="fullImage" src="" alt="Foto Bukti" onclick="event.stopPropagation()">
   </div>
 
-  <div id="toast" class="no-print"></div>
 
   <div class="app-footer no-print">Neon Blue Edition v4.0 — Agung Prakosa</div>
 
@@ -896,11 +900,13 @@ body.login-active{overflow:hidden;height:100vh;height:100dvh;min-height:0;paddin
   </nav>
 </div>
 
+<div id="toast" class="no-print"></div>
+
 <script>
 /* =====================================================
    👇 TEMPEL DISINI URL WEB APP ANDA DI SINI 👇
 ===================================================== */
-const API_URL = "https://script.google.com/macros/s/AKfycbyrIcqA20wfTUQuQkhSZnkMCz9IqC54kmjAtr0IYs5UtQbPVZEs3iWidbv-o_mGaWs5mQ/exec";
+const API_URL = "https://script.google.com/macros/s/AKfycbxn_ET1vUxGBwtF7vAUBr6kiIpManuQq_BBm68gcOtXtiFFvQ4IvpSDdbs0ytMifyjpjw/exec";
 
 const state = {
   data: { perjalanan:[], tol:[], saku:[], makan:[], bbm:[], operasional:[], pengaturan:[], users:[] },
@@ -1143,10 +1149,25 @@ window.togglePasswordVisibility = function() {
   }
 };
 
+function showLoginError(msg) {
+  const el = document.getElementById('loginError');
+  const inputs = [document.getElementById('loginUser'), document.getElementById('loginPass')];
+  el.classList.remove('show');
+  inputs.forEach(i => i.classList.remove('invalid'));
+  if (!msg) return;
+  el.textContent = '⚠️ ' + msg;
+  void el.offsetWidth;
+  el.classList.add('show');
+  inputs.forEach(i => i.classList.add('invalid'));
+}
+['loginUser','loginPass'].forEach(id => document.getElementById(id).addEventListener('input', () => showLoginError('')));
+['loginUser','loginPass'].forEach(id => document.getElementById(id).addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); }));
+
 async function doLogin() {
   const u = $('#loginUser').value;
   const p = $('#loginPass').value;
-  if (!u || !p) return showToast('Username dan password wajib diisi', 'error');
+  showLoginError('');
+  if (!u || !p) return showLoginError('Username dan password wajib diisi');
 
   const btn = document.getElementById('btnLogin');
   const originalText = btn.innerHTML;
@@ -1164,10 +1185,10 @@ async function doLogin() {
       showMainApp();
       showToast('Selamat datang, ' + data.user.NamaLengkap, 'success');
     } else {
-      showToast(data.error, 'error');
+      showLoginError(data.error || 'Username atau password salah');
     }
   } catch (err) {
-    showToast('Gagal terhubung ke server', 'error');
+    showLoginError('Gagal terhubung ke server. Periksa koneksi internet Anda.');
   } finally {
     hideLoading();
     btn.disabled = false;
@@ -1206,6 +1227,7 @@ function doLogout(skipServer) {
   $('#loginUser').value = '';
   $('#loginPass').value = '';
   $('#loginPass').type = 'password';
+  showLoginError('');
   $('#btnTogglePass').textContent = '👁️';
 }
 
