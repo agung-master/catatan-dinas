@@ -516,6 +516,10 @@ select option{background:var(--bg-elevated);color:var(--text-primary)}
   .matrix-btn{margin-top:8px;padding:13px}
   .matrix-footer{margin-top:14px;line-height:1.6;font-size:10px}
 }
+body.login-active{overflow:hidden;height:100vh;height:100dvh;min-height:0;padding-bottom:0}
+#loginView{scrollbar-width:none}
+#loginView::-webkit-scrollbar{display:none}
+@media(max-width:900px){#loginView::before{inset:0}}
 @media(max-height:600px) and (max-width:900px){
   .hero-orb{display:none}
   .login-hero{padding-top:12px;padding-bottom:10px}
@@ -593,7 +597,7 @@ select option{background:var(--bg-elevated);color:var(--text-primary)}
 .app-header{will-change:transform}
 </style>
 </head>
-<body>
+<body class="login-active">
 
 <!-- LOGIN VIEW -->
 <div id="loginView">
@@ -1105,11 +1109,13 @@ function checkAuth() {
     localStorage.removeItem('currentUser');
   }
   $('#loginView').style.display = '';
+  document.body.classList.add('login-active');
   $('#mainApp').classList.add('hidden');
 }
 
 function showMainApp() {
   $('#loginView').style.display = 'none';
+  document.body.classList.remove('login-active');
   $('#mainApp').classList.remove('hidden');
   $('#headerUserName').textContent = state.currentUser.NamaLengkap.toUpperCase() + ' // ' + state.currentUser.Role.toUpperCase();
 
@@ -1195,6 +1201,7 @@ function doLogout(skipServer) {
   if (modal) modal.classList.add('hidden');
 
   $('#loginView').style.display = '';
+  document.body.classList.add('login-active');
   $('#mainApp').classList.add('hidden');
   $('#loginUser').value = '';
   $('#loginPass').value = '';
