@@ -7,7 +7,7 @@
          ================================================================ -->
     <script>
       window.CATATAN_DINAS_API_URL =
-        'https://script.google.com/macros/s/AKfycbwUjR5THDVBCAlngNrujSpDivRC8nOANlXZPEOQ9w0jdOsTrXoPTeWZZ-lhTShhjpPDQQ/exec';
+        'https://script.google.com/macros/s/AKfycbzo93Q8khlFakyYL3M4VzehiBnYSm8N6BhleBEjeRG9NbFvxcXJFH5BCzuU9FeibdQ41w/exec';
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Laporan Dinas</title>
@@ -12597,35 +12597,60 @@ var AppShell = ({ user, activeView, pageTitle, breadcrumb, isDark, isDemo, isLog
 					})
 				]
 			}),
-			(activeView === "dashboard" || activeView === "trips") && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-				type: "button",
-				onClick: onNewTrip,
-				"aria-label": "Buat perjalanan dinas baru",
-				className: "lg:hidden fixed bottom-20 right-4 z-30 h-11 px-4 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-lg shadow-blue-600/30 inline-flex items-center gap-1.5 active:scale-95 transition-all no-print cursor-pointer",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Tugas Baru" })]
-			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("nav", {
 				"aria-label": "Navigasi seluler",
 				className: "lg:hidden fixed bottom-0 inset-x-0 z-30 border-t border-slate-200/90 dark:border-slate-800 bg-white/95 dark:bg-[#111827]/95 backdrop-blur-md pb-safe no-print",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: `grid ${isAdmin ? "grid-cols-4" : "grid-cols-3"} h-16`,
-					children: navItems.map((item) => {
-						const active = isNavActive(item.id);
-						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: `grid ${isAdmin ? "grid-cols-5" : "grid-cols-4"} h-16 px-1`,
+					children: [
+						navItems.slice(0, 2).map((item) => {
+							const active = isNavActive(item.id);
+							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => onNavigate(item.id),
+								"aria-current": active ? "page" : void 0,
+								className: `relative flex flex-col items-center justify-center gap-1 text-[11px] font-medium active:scale-95 transition-all cursor-pointer ${active ? "text-blue-600 dark:text-blue-400 font-semibold" : "text-slate-500 dark:text-slate-400"}`,
+								children: [
+									active && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "absolute top-0 left-1/2 -translate-x-1/2 w-8 h-0.5 rounded-b-full bg-blue-600 dark:bg-blue-400" }),
+									item.icon,
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "truncate max-w-[72px]",
+										children: item.label
+									})
+								]
+							}, item.id);
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 							type: "button",
-							onClick: () => onNavigate(item.id),
-							"aria-current": active ? "page" : void 0,
-							className: `relative flex flex-col items-center justify-center gap-1 text-[11px] font-medium active:scale-95 transition-all cursor-pointer ${active ? "text-blue-600 dark:text-blue-400 font-semibold" : "text-slate-500 dark:text-slate-400"}`,
-							children: [
-								active && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "absolute top-0 left-1/2 -translate-x-1/2 w-8 h-0.5 rounded-b-full bg-blue-600 dark:bg-blue-400" }),
-								item.icon,
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "truncate max-w-[76px]",
-									children: item.label
-								})
-							]
-						}, item.id);
-					})
+							onClick: onNewTrip,
+							"aria-label": "Buat tugas perjalanan baru",
+							className: "flex flex-col items-center justify-center gap-1 active:scale-95 transition-all cursor-pointer",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "w-10 h-7 rounded-xl bg-blue-600 hover:bg-blue-700 text-white shadow-xs flex items-center justify-center",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-4 h-4 stroke-[2.5]" })
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "text-[10px] font-bold text-blue-600 dark:text-blue-400 leading-none whitespace-nowrap",
+								children: "Tugas Baru"
+							})]
+						}),
+						navItems.slice(2).map((item) => {
+							const active = isNavActive(item.id);
+							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => onNavigate(item.id),
+								"aria-current": active ? "page" : void 0,
+								className: `relative flex flex-col items-center justify-center gap-1 text-[11px] font-medium active:scale-95 transition-all cursor-pointer ${active ? "text-blue-600 dark:text-blue-400 font-semibold" : "text-slate-500 dark:text-slate-400"}`,
+								children: [
+									active && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "absolute top-0 left-1/2 -translate-x-1/2 w-8 h-0.5 rounded-b-full bg-blue-600 dark:bg-blue-400" }),
+									item.icon,
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "truncate max-w-[72px]",
+										children: item.label
+									})
+								]
+							}, item.id);
+						})
+					]
 				})
 			}),
 			isLoggingOut && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
@@ -13316,8 +13341,8 @@ var DashboardView = ({ dataset, onOpenTrip, onNavigateTrips, onNavigateTransacti
 									children: filteredTrips.length
 								})]
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate",
-								children: "Pilih langsung perjalanan dari dropdown tanpa memperpanjang halaman"
+								className: "text-xs text-slate-500 dark:text-slate-400 mt-0.5",
+								children: "Cari & pilih tugas cepat dari dropdown"
 							})]
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 							type: "button",
@@ -18108,10 +18133,11 @@ function App() {
 			onClose: () => setPreviewPhoto(null)
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-			className: "fixed bottom-[8.25rem] lg:bottom-auto lg:top-[4.5rem] right-0 lg:right-4 z-[60] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-3.5 lg:px-0",
+			className: "fixed bottom-20 lg:bottom-auto lg:top-[4.5rem] right-0 lg:right-4 z-[60] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-3.5 lg:px-0",
 			children: toasts.map((toast) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 				role: "status",
-				className: `animate-toast-in pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-xs sm:text-sm font-medium ${toast.type === "error" ? "border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/90 text-rose-800 dark:text-rose-200" : toast.type === "success" ? "border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/90 text-emerald-800 dark:text-emerald-200" : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100"}`,
+				onClick: () => setToasts((prev) => prev.filter((t) => t.id !== toast.id)),
+				className: `animate-toast-in pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-xs sm:text-sm font-medium cursor-pointer ${toast.type === "error" ? "border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/90 text-rose-800 dark:text-rose-200" : toast.type === "success" ? "border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/90 text-emerald-800 dark:text-emerald-200" : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100"}`,
 				children: toast.message
 			}, toast.id))
 		})
@@ -19144,6 +19170,10 @@ function App() {
     max-width: 38px;
   }
 
+  .max-w-\[72px\] {
+    max-width: 72px;
+  }
+
   .max-w-\[76px\] {
     max-width: 76px;
   }
@@ -19953,6 +19983,10 @@ function App() {
     stroke: var(--color-white);
   }
 
+  .stroke-\[2\.5\] {
+    stroke-width: 2.5px;
+  }
+
   .object-contain {
     object-fit: contain;
   }
@@ -20259,6 +20293,11 @@ function App() {
   .leading-\[1\.15\] {
     --tw-leading: 1.15;
     line-height: 1.15;
+  }
+
+  .leading-none {
+    --tw-leading: 1;
+    line-height: 1;
   }
 
   .leading-relaxed {
@@ -21121,10 +21160,6 @@ function App() {
 
     .lg\:inset-y-0 {
       inset-block: 0;
-    }
-
-    .lg\:top-4 {
-      top: calc(var(--spacing) * 4);
     }
 
     .lg\:top-\[4\.5rem\] {
