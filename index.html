@@ -7,7 +7,7 @@
          ================================================================ -->
     <script>
       window.CATATAN_DINAS_API_URL =
-        'https://script.google.com/macros/s/AKfycbz3rI_Zh1TMkZiPBFcv6Tt4lOBCfssH6eWhWp-83UOkJPGYw1r6WFZpHxDrjU-At0lXwQ/exec';
+        'https://script.google.com/macros/s/AKfycbwUjR5THDVBCAlngNrujSpDivRC8nOANlXZPEOQ9w0jdOsTrXoPTeWZZ-lhTShhjpPDQQ/exec';
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Laporan Dinas</title>
@@ -11669,6 +11669,36 @@ var Check = createLucideIcon("check", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var ChevronDown = createLucideIcon("chevron-down", [["path", {
+	d: "m6 9 6 6 6-6",
+	key: "qrunsl"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var ChevronLeft = createLucideIcon("chevron-left", [["path", {
+	d: "m15 18-6-6 6-6",
+	key: "1wnfg3"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var ChevronRight = createLucideIcon("chevron-right", [["path", {
+	d: "m9 18 6-6-6-6",
+	key: "mthhwq"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var CircleCheck = createLucideIcon("circle-check", [["circle", {
 	cx: "12",
 	cy: "12",
@@ -12567,6 +12597,13 @@ var AppShell = ({ user, activeView, pageTitle, breadcrumb, isDark, isDemo, isLog
 					})
 				]
 			}),
+			(activeView === "dashboard" || activeView === "trips") && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+				type: "button",
+				onClick: onNewTrip,
+				"aria-label": "Buat perjalanan dinas baru",
+				className: "lg:hidden fixed bottom-20 right-4 z-30 h-11 px-4 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-lg shadow-blue-600/30 inline-flex items-center gap-1.5 active:scale-95 transition-all no-print cursor-pointer",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Tugas Baru" })]
+			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("nav", {
 				"aria-label": "Navigasi seluler",
 				className: "lg:hidden fixed bottom-0 inset-x-0 z-30 border-t border-slate-200/90 dark:border-slate-800 bg-white/95 dark:bg-[#111827]/95 backdrop-blur-md pb-safe no-print",
@@ -12986,6 +13023,9 @@ var MonthlyTrendChart = ({ items }) => {
 // src/components/DashboardView.tsx
 var DashboardView = ({ dataset, onOpenTrip, onNavigateTrips, onNavigateTransactions, onNewTrip }) => {
 	const [selectedYear, setSelectedYear] = (0, import_react.useState)("ALL");
+	const [tripsDropdownOpen, setTripsDropdownOpen] = (0, import_react.useState)(false);
+	const [tripDropdownSearch, setTripDropdownSearch] = (0, import_react.useState)("");
+	const [txDropdownOpen, setTxDropdownOpen] = (0, import_react.useState)(false);
 	const availableYears = (0, import_react.useMemo)(() => {
 		const years = /* @__PURE__ */ new Set();
 		dataset.perjalanan.forEach((p) => {
@@ -12996,6 +13036,14 @@ var DashboardView = ({ dataset, onOpenTrip, onNavigateTrips, onNavigateTransacti
 	const filteredTrips = (0, import_react.useMemo)(() => {
 		return [...selectedYear === "ALL" ? dataset.perjalanan : dataset.perjalanan.filter((p) => (p.TglBerangkat || "").startsWith(selectedYear))].sort((a, b) => (b.TglBerangkat || "").localeCompare(a.TglBerangkat || ""));
 	}, [dataset.perjalanan, selectedYear]);
+	const dropdownTrips = (0, import_react.useMemo)(() => {
+		const q = tripDropdownSearch.trim().toLowerCase();
+		const matched = q ? filteredTrips.filter((t) => `${t.ID} ${t.Tujuan} ${t.NamaPegawai} ${t.Keperluan}`.toLowerCase().includes(q)) : filteredTrips;
+		return {
+			items: matched.slice(0, 40),
+			totalMatched: matched.length
+		};
+	}, [filteredTrips, tripDropdownSearch]);
 	const summary = (0, import_react.useMemo)(() => {
 		let totalPanjar = 0;
 		let totalBiaya = 0;
@@ -13020,6 +13068,7 @@ var DashboardView = ({ dataset, onOpenTrip, onNavigateTrips, onNavigateTransacti
 		return {
 			tripCount: filteredTrips.length,
 			balancedCount,
+			unbalancedCount: Math.max(0, filteredTrips.length - balancedCount),
 			totalPanjar,
 			totalBiaya,
 			tol,
@@ -13094,7 +13143,7 @@ var DashboardView = ({ dataset, onOpenTrip, onNavigateTrips, onNavigateTransacti
 		className: "space-y-4 sm:space-y-6 animate-view-in",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex flex-col sm:flex-row sm:items-center justify-between gap-3",
+				className: "flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
 					className: "font-display text-base sm:text-xl font-bold text-slate-900 dark:text-white",
 					children: "Ringkasan Keuangan Perjalanan"
@@ -13102,32 +13151,36 @@ var DashboardView = ({ dataset, onOpenTrip, onNavigateTrips, onNavigateTransacti
 					className: "text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5",
 					children: "Pantau total panjar, realisasi pengeluaran, serta kepatuhan rekonsiliasi LPJ."
 				})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-center gap-2",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-							htmlFor: "dash-year-filter",
-							className: "text-xs font-medium text-slate-500 dark:text-slate-400",
-							children: "Periode:"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-							id: "dash-year-filter",
-							value: selectedYear,
-							onChange: (e) => setSelectedYear(e.target.value),
-							className: "h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111827] text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:border-blue-600",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-								value: "ALL",
-								children: "Semua Tahun"
-							}), availableYears.map((y) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
-								value: y,
-								children: ["Tahun ", y]
-							}, y))]
-						})]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-						type: "button",
-						onClick: onNewTrip,
-						className: "lg:hidden h-9 px-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 active:scale-95 transition-all cursor-pointer",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Tugas Baru" })]
+					className: "flex items-center justify-between sm:justify-end gap-2 bg-white dark:bg-[#111827] sm:bg-transparent sm:dark:bg-transparent px-3.5 py-2 sm:p-0 rounded-xl border border-slate-200 dark:border-slate-800 sm:border-0",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+						htmlFor: "dash-year-filter",
+						className: "text-xs font-semibold text-slate-600 dark:text-slate-400",
+						children: "Periode Data"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+						id: "dash-year-filter",
+						value: selectedYear,
+						onChange: (e) => setSelectedYear(e.target.value),
+						className: "h-8 sm:h-9 px-3 rounded-lg sm:rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 sm:bg-white sm:dark:bg-[#111827] text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:border-blue-600",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+							value: "ALL",
+							children: "Semua Tahun"
+						}), availableYears.map((y) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
+							value: y,
+							children: ["Tahun ", y]
+						}, y))]
 					})]
+				})]
+			}),
+			summary.unbalancedCount > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "p-3.5 sm:px-4 sm:py-3 rounded-2xl border border-amber-200 dark:border-amber-800/60 bg-amber-50/80 dark:bg-amber-950/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-start sm:items-center gap-2.5 text-xs text-amber-900 dark:text-amber-200",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleAlert, { className: "w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5 sm:mt-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", { children: [summary.unbalancedCount, " perjalanan"] }), " memiliki selisih kas atau saldo e-Toll yang perlu diperiksa."] })]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					type: "button",
+					onClick: () => onNavigateTrips("UNBALANCED"),
+					className: "self-start sm:self-auto text-xs font-bold text-amber-800 dark:text-amber-300 hover:underline inline-flex items-center gap-1 whitespace-nowrap cursor-pointer",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Periksa Sekarang" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, { className: "w-3.5 h-3.5" })]
 				})]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -13246,28 +13299,34 @@ var DashboardView = ({ dataset, onOpenTrip, onNavigateTrips, onNavigateTransacti
 				})]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6",
+				className: "grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "lg:col-span-7 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] overflow-hidden",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "px-4 sm:px-5 py-3.5 sm:py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "min-w-0",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-								className: "font-display text-sm sm:text-base font-bold text-slate-900 dark:text-white",
-								children: "Perjalanan Terbaru"
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center gap-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+									className: "font-display text-sm sm:text-base font-bold text-slate-900 dark:text-white",
+									children: "Perjalanan Terbaru"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "font-mono text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300",
+									children: filteredTrips.length
+								})]
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 								className: "text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate",
-								children: "Ketuk tugas untuk mengelola rincian & LPJ"
+								children: "Pilih langsung perjalanan dari dropdown tanpa memperpanjang halaman"
 							})]
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 							type: "button",
-							onClick: onNavigateTrips,
+							onClick: () => onNavigateTrips("ALL"),
 							className: "text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Lihat Semua" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, { className: "w-3.5 h-3.5" })]
 						})]
 					}), filteredTrips.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "p-8 text-center space-y-3",
+						className: "p-6 sm:p-8 text-center space-y-3",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 							className: "text-sm text-slate-500 dark:text-slate-400",
 							children: "Belum ada perjalanan dinas pada periode ini."
@@ -13277,47 +13336,100 @@ var DashboardView = ({ dataset, onOpenTrip, onNavigateTrips, onNavigateTransacti
 							className: "h-9 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 active:scale-95 transition-all cursor-pointer",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Catat Perjalanan Pertama" })]
 						})]
-					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "divide-y divide-slate-100 dark:divide-slate-800/80",
-						children: filteredTrips.slice(0, 4).map((trip) => {
-							const totals = calculateTripTotals(dataset, trip.ID);
-							const lpj = calculateLpjReconciliation(trip, totals);
-							const balanced = lpj.isKasBalanced && lpj.isEtolBalanced;
-							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								onClick: () => onOpenTrip(trip.ID),
-								className: "w-full px-4 sm:px-5 py-3.5 hover:bg-slate-50 dark:hover:bg-slate-800/40 active:bg-slate-100 dark:active:bg-slate-800/60 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "min-w-0 flex-1",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex items-center gap-2 min-w-0",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "font-mono text-[11px] font-semibold text-blue-600 dark:text-blue-400 shrink-0",
-											children: trip.ID
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-sm font-bold text-slate-900 dark:text-white truncate",
-											children: trip.Tujuan
-										})]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-										className: "text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate",
-										children: [
-											trip.NamaPegawai,
-											" · ",
-											formatDateId(trip.TglBerangkat)
-										]
+					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "p-3.5 sm:p-4 space-y-3",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							"aria-expanded": tripsDropdownOpen,
+							onClick: () => setTripsDropdownOpen((v) => !v),
+							className: "w-full h-11 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 hover:border-blue-500 dark:hover:border-blue-500 flex items-center justify-between gap-2 text-left active:scale-[0.99] transition-all cursor-pointer",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "min-w-0 flex-1",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 block truncate",
+									children: tripsDropdownOpen ? "Tutup Daftar Dropdown Perjalanan" : `Pilih Perjalanan Dinas (${filteredTrips.length} Tugas)`
+								})
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: `w-4 h-4 text-slate-500 shrink-0 transition-transform duration-200 ${tripsDropdownOpen ? "rotate-180 text-blue-600 dark:text-blue-400" : ""}` })]
+						}), tripsDropdownOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 overflow-hidden animate-view-in",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "p-2.5 border-b border-slate-100 dark:border-slate-800 relative",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "w-3.5 h-3.5 text-slate-400 absolute left-5 top-1/2 -translate-y-1/2 pointer-events-none" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										type: "text",
+										value: tripDropdownSearch,
+										onChange: (e) => setTripDropdownSearch(e.target.value),
+										placeholder: "Cari ID, tujuan, atau nama pegawai...",
+										"aria-label": "Cari dalam dropdown perjalanan",
+										className: "w-full h-9 pl-8 pr-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-blue-600"
 									})]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex flex-col items-end gap-0.5 shrink-0",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "font-mono text-xs sm:text-sm font-bold text-slate-900 dark:text-white",
-										children: formatRp(totals.total)
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: `text-[11px] font-semibold ${balanced ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400"}`,
-										children: balanced ? "Seimbang" : "Cek LPJ"
+								}),
+								dropdownTrips.items.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "p-5 text-center text-xs text-slate-500 dark:text-slate-400",
+									children: [
+										"Tidak ada perjalanan yang cocok dengan \"",
+										tripDropdownSearch,
+										"\"."
+									]
+								}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "max-h-64 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800/80",
+									children: dropdownTrips.items.map((trip) => {
+										const totals = calculateTripTotals(dataset, trip.ID);
+										const lpj = calculateLpjReconciliation(trip, totals);
+										const balanced = lpj.isKasBalanced && lpj.isEtolBalanced;
+										return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											onClick: () => onOpenTrip(trip.ID),
+											className: "w-full px-3.5 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800/50 active:bg-slate-100 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "min-w-0 flex-1",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "flex items-center gap-2 min-w-0",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "font-mono text-[11px] font-semibold text-blue-600 dark:text-blue-400 shrink-0",
+														children: trip.ID
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate",
+														children: trip.Tujuan
+													})]
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+													className: "text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate",
+													children: [
+														trip.NamaPegawai,
+														" · ",
+														formatDateId(trip.TglBerangkat)
+													]
+												})]
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "flex flex-col items-end gap-0.5 shrink-0",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "font-mono text-xs font-bold text-slate-900 dark:text-white",
+													children: formatRp(totals.total)
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: `text-[11px] font-semibold ${balanced ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400"}`,
+													children: balanced ? "Seimbang" : "Cek LPJ"
+												})]
+											})]
+										}, trip.ID);
+									})
+								}),
+								dropdownTrips.totalMatched > dropdownTrips.items.length && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "px-3.5 py-2 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+										"Menampilkan ",
+										dropdownTrips.items.length,
+										" dari ",
+										dropdownTrips.totalMatched,
+										" hasil"
+									] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => onNavigateTrips("ALL"),
+										className: "font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer",
+										children: "Buka Halaman Penuh"
 									})]
-								})]
-							}, trip.ID);
-						})
+								})
+							]
+						})]
 					})]
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "lg:col-span-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] overflow-hidden",
@@ -13336,33 +13448,45 @@ var DashboardView = ({ dataset, onOpenTrip, onNavigateTrips, onNavigateTransacti
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Semua" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, { className: "w-3.5 h-3.5" })]
 						})]
 					}), recentTransactions.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "p-8 text-center text-sm text-slate-500 dark:text-slate-400",
+						className: "p-6 text-center text-sm text-slate-500 dark:text-slate-400",
 						children: "Belum ada transaksi pengeluaran."
-					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "divide-y divide-slate-100 dark:divide-slate-800/80",
-						children: recentTransactions.map((tx) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "px-4 sm:px-5 py-3 flex items-center justify-between gap-3",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center gap-2.5 min-w-0",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: `w-2 h-2 rounded-full shrink-0 ${getCategoryDotColor(tx.category)}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "min-w-0",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "text-xs sm:text-sm font-semibold text-slate-900 dark:text-white truncate",
-										children: tx.title
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-										className: "text-[11px] text-slate-500 dark:text-slate-400 truncate",
-										children: [
-											tx.categoryLabel,
-											" · ",
-											formatDateId(tx.tanggal)
-										]
+					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "p-3.5 sm:p-4 space-y-3",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							"aria-expanded": txDropdownOpen,
+							onClick: () => setTxDropdownOpen((v) => !v),
+							className: "w-full h-11 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 hover:border-blue-500 dark:hover:border-blue-500 flex items-center justify-between gap-2 text-left active:scale-[0.99] transition-all cursor-pointer",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 truncate",
+								children: txDropdownOpen ? "Tutup Riwayat Transaksi Terakhir" : `Lihat ${recentTransactions.length} Transaksi Terbaru`
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: `w-4 h-4 text-slate-500 shrink-0 transition-transform duration-200 ${txDropdownOpen ? "rotate-180 text-blue-600 dark:text-blue-400" : ""}` })]
+						}), txDropdownOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "rounded-xl border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800/80 overflow-hidden animate-view-in",
+							children: recentTransactions.map((tx) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "px-3.5 py-2.5 flex items-center justify-between gap-3",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center gap-2.5 min-w-0",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: `w-2 h-2 rounded-full shrink-0 ${getCategoryDotColor(tx.category)}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "min-w-0",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "text-xs sm:text-sm font-semibold text-slate-900 dark:text-white truncate",
+											children: tx.title
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+											className: "text-[11px] text-slate-500 dark:text-slate-400 truncate",
+											children: [
+												tx.categoryLabel,
+												" · ",
+												formatDateId(tx.tanggal)
+											]
+										})]
 									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "font-mono text-xs sm:text-sm font-bold text-slate-900 dark:text-white shrink-0",
+									children: formatRp(tx.nominal)
 								})]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "font-mono text-xs sm:text-sm font-bold text-slate-900 dark:text-white shrink-0",
-								children: formatRp(tx.nominal)
-							})]
-						}, `${tx.category}-${tx.id}`))
+							}, `${tx.category}-${tx.id}`))
+						})]
 					})]
 				})]
 			})
@@ -15436,6 +15560,113 @@ var PhotoPreviewModal = ({ photo, onClose }) => {
 		})
 	});
 };
+// src/utils/pagination.ts
+function paginateItems(items, requestedPage, pageSize) {
+	const totalItems = items.length;
+	const safeSize = Math.max(1, Math.floor(pageSize) || 10);
+	const totalPages = Math.max(1, Math.ceil(totalItems / safeSize));
+	const safePage = Math.min(Math.max(1, Math.floor(requestedPage) || 1), totalPages);
+	const start = (safePage - 1) * safeSize;
+	const end = Math.min(start + safeSize, totalItems);
+	return {
+		pageItems: items.slice(start, end),
+		safePage,
+		totalPages,
+		totalItems,
+		startIndex: totalItems === 0 ? 0 : start + 1,
+		endIndex: end
+	};
+}
+function getAvailableMonths(trips) {
+	const set = /* @__PURE__ */ new Set();
+	trips.forEach((trip) => {
+		if (trip.TglBerangkat && trip.TglBerangkat.length >= 7) set.add(trip.TglBerangkat.slice(0, 7));
+	});
+	return Array.from(set).sort((a, b) => b.localeCompare(a)).map((ym) => {
+		const [year, monthStr] = ym.split("-");
+		return {
+			value: ym,
+			label: `${MONTH_NAMES[Number(monthStr) - 1] || monthStr} ${year}`
+		};
+	});
+}
+// src/components/PaginationBar.tsx
+var PaginationBar = ({ safePage, totalPages, totalItems, startIndex, endIndex, pageSize, pageSizeOptions, itemLabel = "data", onPageChange, onPageSizeChange }) => {
+	if (totalItems === 0) return null;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs no-print",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "flex items-center justify-between sm:justify-start gap-3",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+				className: "text-slate-600 dark:text-slate-400",
+				children: [
+					"Menampilkan",
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
+						className: "font-mono text-slate-900 dark:text-white",
+						children: [
+							startIndex,
+							"–",
+							endIndex
+						]
+					}),
+					" ",
+					"dari",
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+						className: "font-mono text-slate-900 dark:text-white",
+						children: totalItems
+					}),
+					" ",
+					itemLabel
+				]
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex items-center gap-1.5",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+					htmlFor: `page-size-${itemLabel}`,
+					className: "text-slate-500 dark:text-slate-400 hidden sm:inline",
+					children: "Tampil:"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+					id: `page-size-${itemLabel}`,
+					"aria-label": `Jumlah ${itemLabel} per halaman`,
+					value: pageSize,
+					onChange: (e) => onPageSizeChange(Number(e.target.value)),
+					className: "h-8 px-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 font-mono text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:border-blue-600",
+					children: pageSizeOptions.map((opt) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
+						value: opt,
+						children: [opt, "/hal"]
+					}, opt))
+				})]
+			})]
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "flex items-center justify-between sm:justify-end gap-2",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					type: "button",
+					disabled: safePage <= 1,
+					onClick: () => onPageChange(safePage - 1),
+					className: "h-8 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 text-slate-700 dark:text-slate-200 font-semibold inline-flex items-center gap-1 active:scale-95 transition-all cursor-pointer",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronLeft, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Sebelumnya" })]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+					className: "font-mono text-xs font-semibold text-slate-700 dark:text-slate-300 px-2",
+					children: [
+						safePage,
+						" / ",
+						totalPages
+					]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					type: "button",
+					disabled: safePage >= totalPages,
+					onClick: () => onPageChange(safePage + 1),
+					className: "h-8 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 text-slate-700 dark:text-slate-200 font-semibold inline-flex items-center gap-1 active:scale-95 transition-all cursor-pointer",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Berikutnya" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronRight, { className: "w-3.5 h-3.5" })]
+				})
+			]
+		})]
+	});
+};
 // src/components/TransactionList.tsx
 var CATEGORY_ICON_MAP = {
 	tol: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Car, { className: "w-4 h-4 text-blue-600 dark:text-blue-400" }),
@@ -15538,22 +15769,56 @@ var TransactionsGlobalView = ({ dataset, onEditExpense, onDeleteExpense, onPrevi
 	const [search, setSearch] = (0, import_react.useState)("");
 	const [category, setCategory] = (0, import_react.useState)("ALL");
 	const [tripId, setTripId] = (0, import_react.useState)("ALL");
+	const [monthFilter, setMonthFilter] = (0, import_react.useState)("ALL");
+	const [sortBy, setSortBy] = (0, import_react.useState)("DATE_DESC");
+	const [page, setPage] = (0, import_react.useState)(1);
+	const [pageSize, setPageSize] = (0, import_react.useState)(10);
 	const allTransactions = (0, import_react.useMemo)(() => buildUnifiedTransactions(dataset), [dataset]);
+	const monthOptions = (0, import_react.useMemo)(() => {
+		const set = /* @__PURE__ */ new Set();
+		allTransactions.forEach((tx) => {
+			if (tx.tanggal && tx.tanggal.length >= 7) set.add(tx.tanggal.slice(0, 7));
+		});
+		return Array.from(set).sort((a, b) => b.localeCompare(a)).map((ym) => {
+			const [y, m] = ym.split("-");
+			return {
+				value: ym,
+				label: `${MONTH_NAMES[Number(m) - 1] || m} ${y}`
+			};
+		});
+	}, [allTransactions]);
 	const filtered = (0, import_react.useMemo)(() => {
 		const q = search.trim().toLowerCase();
-		return allTransactions.filter((tx) => {
+		const sorted = [...allTransactions.filter((tx) => {
 			if (category !== "ALL" && tx.category !== category) return false;
 			if (tripId !== "ALL" && tx.tripId !== tripId) return false;
+			if (monthFilter !== "ALL" && !(tx.tanggal || "").startsWith(monthFilter)) return false;
 			if (q) {
 				if (!`${tx.title} ${tx.subtitle} ${tx.tripName} ${tx.tripDestination} ${tx.categoryLabel}`.toLowerCase().includes(q)) return false;
 			}
 			return true;
+		})];
+		sorted.sort((a, b) => {
+			switch (sortBy) {
+				case "DATE_ASC": return (a.tanggal || "").localeCompare(b.tanggal || "");
+				case "AMOUNT_DESC": return b.nominal - a.nominal;
+				case "AMOUNT_ASC": return a.nominal - b.nominal;
+				default: return (b.tanggal || "").localeCompare(a.tanggal || "");
+			}
 		});
+		return sorted;
 	}, [
 		allTransactions,
 		category,
 		tripId,
-		search
+		monthFilter,
+		search,
+		sortBy
+	]);
+	const pagination = (0, import_react.useMemo)(() => paginateItems(filtered, page, pageSize), [
+		filtered,
+		page,
+		pageSize
 	]);
 	const totalNominal = (0, import_react.useMemo)(() => filtered.reduce((acc, item) => acc + item.nominal, 0), [filtered]);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -15582,25 +15847,31 @@ var TransactionsGlobalView = ({ dataset, onEditExpense, onDeleteExpense, onPrevi
 				})]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "grid grid-cols-2 sm:grid-cols-12 gap-2.5 sm:gap-3",
+				className: "grid grid-cols-2 lg:grid-cols-12 gap-2.5 sm:gap-3",
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "col-span-2 sm:col-span-6 relative",
+						className: "col-span-2 lg:col-span-4 relative",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 							type: "text",
 							value: search,
-							onChange: (e) => setSearch(e.target.value),
+							onChange: (e) => {
+								setSearch(e.target.value);
+								setPage(1);
+							},
 							placeholder: "Cari uraian, gerbang tol, atau pegawai...",
 							"aria-label": "Cari transaksi",
 							className: "w-full h-10 pl-10 pr-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111827] text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-blue-600"
 						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "col-span-1 sm:col-span-3",
+						className: "col-span-1 lg:col-span-2",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
 							"aria-label": "Filter kategori",
 							value: category,
-							onChange: (e) => setCategory(e.target.value),
+							onChange: (e) => {
+								setCategory(e.target.value);
+								setPage(1);
+							},
 							className: "w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111827] text-xs sm:text-sm text-slate-700 dark:text-slate-200 focus:outline-none focus:border-blue-600",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
 								value: "ALL",
@@ -15618,11 +15889,33 @@ var TransactionsGlobalView = ({ dataset, onEditExpense, onDeleteExpense, onPrevi
 						})
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "col-span-1 sm:col-span-3",
+						className: "col-span-1 lg:col-span-2",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+							"aria-label": "Filter periode transaksi",
+							value: monthFilter,
+							onChange: (e) => {
+								setMonthFilter(e.target.value);
+								setPage(1);
+							},
+							className: "w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111827] text-xs sm:text-sm text-slate-700 dark:text-slate-200 focus:outline-none focus:border-blue-600",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								value: "ALL",
+								children: "Semua Periode"
+							}), monthOptions.map((m) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								value: m.value,
+								children: m.label
+							}, m.value))]
+						})
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "col-span-1 lg:col-span-2",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
 							"aria-label": "Filter perjalanan",
 							value: tripId,
-							onChange: (e) => setTripId(e.target.value),
+							onChange: (e) => {
+								setTripId(e.target.value);
+								setPage(1);
+							},
 							className: "w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111827] text-xs sm:text-sm text-slate-700 dark:text-slate-200 focus:outline-none focus:border-blue-600",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
 								value: "ALL",
@@ -15636,6 +15929,36 @@ var TransactionsGlobalView = ({ dataset, onEditExpense, onDeleteExpense, onPrevi
 								]
 							}, p.ID))]
 						})
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "col-span-1 lg:col-span-2",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+							"aria-label": "Urutkan transaksi",
+							value: sortBy,
+							onChange: (e) => {
+								setSortBy(e.target.value);
+								setPage(1);
+							},
+							className: "w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111827] text-xs sm:text-sm text-slate-700 dark:text-slate-200 focus:outline-none focus:border-blue-600",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+									value: "DATE_DESC",
+									children: "Urut: Terbaru"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+									value: "DATE_ASC",
+									children: "Urut: Terlama"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+									value: "AMOUNT_DESC",
+									children: "Nominal Tertinggi"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+									value: "AMOUNT_ASC",
+									children: "Nominal Terendah"
+								})
+							]
+						})
 					})
 				]
 			}),
@@ -15646,7 +15969,7 @@ var TransactionsGlobalView = ({ dataset, onEditExpense, onDeleteExpense, onPrevi
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
 						className: "text-slate-900 dark:text-white font-mono",
 						children: filtered.length
-					}), " transaksi"]
+					}), " transaksi cocok"]
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 					className: "text-slate-600 dark:text-slate-400",
 					children: [
@@ -15662,13 +15985,32 @@ var TransactionsGlobalView = ({ dataset, onEditExpense, onDeleteExpense, onPrevi
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 				className: "rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] overflow-hidden",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TransactionList, {
-					transactions: filtered,
+					transactions: pagination.pageItems,
 					showTripColumn: true,
 					onEdit: onEditExpense,
 					onDelete: onDeleteExpense,
 					onPreviewPhoto,
 					emptyText: "Tidak ada transaksi yang sesuai dengan filter."
 				})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PaginationBar, {
+				safePage: pagination.safePage,
+				totalPages: pagination.totalPages,
+				totalItems: pagination.totalItems,
+				startIndex: pagination.startIndex,
+				endIndex: pagination.endIndex,
+				pageSize,
+				pageSizeOptions: [
+					10,
+					25,
+					50
+				],
+				itemLabel: "transaksi",
+				onPageChange: setPage,
+				onPageSizeChange: (s) => {
+					setPageSize(s);
+					setPage(1);
+				}
 			})
 		]
 	});
@@ -15899,14 +16241,24 @@ var LpjReconciliationPanel = ({ trip, totals, onSaveReconciliation }) => {
 	});
 };
 // src/components/TripDetailView.tsx
-var TripDetailView = ({ trip, dataset, onEditTrip, onDeleteTrip, onAddExpense, onEditExpense, onDeleteExpense, onPreviewPhoto, onSaveLpj }) => {
+var TripDetailView = ({ trip, dataset, onSelectTrip, onEditTrip, onDeleteTrip, onAddExpense, onEditExpense, onDeleteExpense, onPreviewPhoto, onSaveLpj }) => {
 	const [activeTab, setActiveTab] = (0, import_react.useState)("all");
+	const [page, setPage] = (0, import_react.useState)(1);
+	const [pageSize, setPageSize] = (0, import_react.useState)(12);
+	(0, import_react.useEffect)(() => {
+		setPage(1);
+	}, [trip.ID, activeTab]);
 	const totals = (0, import_react.useMemo)(() => calculateTripTotals(dataset, trip.ID), [dataset, trip.ID]);
 	const tripTransactions = (0, import_react.useMemo)(() => buildUnifiedTransactions(dataset).filter((tx) => tx.tripId === trip.ID), [dataset, trip.ID]);
 	const visibleTransactions = (0, import_react.useMemo)(() => {
 		if (activeTab === "all" || activeTab === "lpj") return tripTransactions;
 		return tripTransactions.filter((tx) => tx.category === activeTab);
 	}, [tripTransactions, activeTab]);
+	const pagination = (0, import_react.useMemo)(() => paginateItems(visibleTransactions, page, pageSize), [
+		visibleTransactions,
+		page,
+		pageSize
+	]);
 	const days = getTripDurationDays(trip.TglBerangkat, trip.TglKembali);
 	const tabs = [
 		{
@@ -15947,6 +16299,44 @@ var TripDetailView = ({ trip, dataset, onEditTrip, onDeleteTrip, onAddExpense, o
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "space-y-4 sm:space-y-5 animate-view-in",
 		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "hidden print:block border-b-2 border-slate-900 pb-3 mb-4",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "text-xs font-bold uppercase tracking-widest text-slate-600",
+					children: "Laporan Pertanggungjawaban Perjalanan Dinas"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h1", {
+					className: "text-xl font-bold text-slate-900 mt-0.5",
+					children: [
+						trip.ID,
+						" — ",
+						trip.Tujuan
+					]
+				})]
+			}),
+			onSelectTrip && dataset.perjalanan.length > 1 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "no-print flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827]",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+					htmlFor: "quick-switch-trip",
+					className: "text-xs font-semibold text-slate-500 dark:text-slate-400 shrink-0",
+					children: "Pindah Perjalanan:"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+					id: "quick-switch-trip",
+					value: trip.ID,
+					onChange: (e) => onSelectTrip(e.target.value),
+					className: "flex-1 max-w-md h-8 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 text-xs font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-blue-600 truncate",
+					children: dataset.perjalanan.map((p) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
+						value: p.ID,
+						children: [
+							p.ID,
+							" · ",
+							p.Tujuan,
+							" (",
+							p.NamaPegawai,
+							")"
+						]
+					}, p.ID))
+				})]
+			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-4 sm:p-6 space-y-4",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -16128,16 +16518,63 @@ var TripDetailView = ({ trip, dataset, onEditTrip, onDeleteTrip, onAddExpense, o
 				trip,
 				totals,
 				onSaveReconciliation: onSaveLpj
-			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] overflow-hidden",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TransactionList, {
-					transactions: visibleTransactions,
-					showTripColumn: false,
-					onEdit: onEditExpense,
-					onDelete: onDeleteExpense,
-					onPreviewPhoto,
-					emptyText: "Belum ada catatan biaya pada kategori ini. Klik 'Tambah Biaya' untuk mencatat pengeluaran."
-				})
+			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "space-y-3",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] overflow-hidden",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TransactionList, {
+						transactions: pagination.pageItems,
+						showTripColumn: false,
+						onEdit: onEditExpense,
+						onDelete: onDeleteExpense,
+						onPreviewPhoto,
+						emptyText: "Belum ada catatan biaya pada kategori ini. Klik 'Tambah Biaya' untuk mencatat pengeluaran."
+					})
+				}), visibleTransactions.length > 10 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PaginationBar, {
+					safePage: pagination.safePage,
+					totalPages: pagination.totalPages,
+					totalItems: pagination.totalItems,
+					startIndex: pagination.startIndex,
+					endIndex: pagination.endIndex,
+					pageSize,
+					pageSizeOptions: [
+						12,
+						24,
+						50
+					],
+					itemLabel: "item biaya",
+					onPageChange: setPage,
+					onPageSizeChange: (s) => {
+						setPageSize(s);
+						setPage(1);
+					}
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "hidden print:grid pt-10 grid-cols-2 gap-12 text-xs text-slate-800",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "text-center",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Pelaksana Perjalanan Dinas," }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-16" }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "font-bold underline",
+							children: trip.NamaPegawai
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: trip.NIP ? `NIP. ${trip.NIP}` : trip.Jabatan || "" })
+					]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "text-center",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Mengetahui / Pemeriksa LPJ," }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-16" }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "font-bold underline",
+							children: "( ........................................ )"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Bagian Keuangan / Atasan Langsung" })
+					]
+				})]
 			})
 		]
 	});
@@ -16496,27 +16933,60 @@ var TripFormModal = ({ isOpen, initialTrip, onClose, onSave }) => {
 	});
 };
 // src/components/TripsListView.tsx
-var TripsListView = ({ dataset, onOpenTrip, onNewTrip, onEditTrip, onDeleteTrip }) => {
+var TripsListView = ({ dataset, initialStatusFilter = "ALL", onOpenTrip, onNewTrip, onEditTrip, onDeleteTrip }) => {
 	const [search, setSearch] = (0, import_react.useState)("");
-	const [statusFilter, setStatusFilter] = (0, import_react.useState)("ALL");
+	const [statusFilter, setStatusFilter] = (0, import_react.useState)(initialStatusFilter);
+	const [monthFilter, setMonthFilter] = (0, import_react.useState)("ALL");
+	const [sortBy, setSortBy] = (0, import_react.useState)("DATE_DESC");
+	const [page, setPage] = (0, import_react.useState)(1);
+	const [pageSize, setPageSize] = (0, import_react.useState)(9);
+	(0, import_react.useEffect)(() => {
+		setStatusFilter(initialStatusFilter);
+		setPage(1);
+	}, [initialStatusFilter]);
+	const monthOptions = (0, import_react.useMemo)(() => getAvailableMonths(dataset.perjalanan), [dataset.perjalanan]);
+	const enrichedTrips = (0, import_react.useMemo)(() => {
+		return dataset.perjalanan.map((trip) => {
+			const totals = calculateTripTotals(dataset, trip.ID);
+			const lpj = calculateLpjReconciliation(trip, totals);
+			return {
+				trip,
+				totals,
+				isBalanced: lpj.isKasBalanced && lpj.isEtolBalanced
+			};
+		});
+	}, [dataset]);
 	const filteredTrips = (0, import_react.useMemo)(() => {
 		const q = search.trim().toLowerCase();
-		return [...dataset.perjalanan].sort((a, b) => (b.TglBerangkat || "").localeCompare(a.TglBerangkat || "")).filter((trip) => {
+		const list = enrichedTrips.filter(({ trip, isBalanced }) => {
+			if (monthFilter !== "ALL" && !(trip.TglBerangkat || "").startsWith(monthFilter)) return false;
+			if (statusFilter === "BALANCED" && !isBalanced) return false;
+			if (statusFilter === "UNBALANCED" && isBalanced) return false;
 			if (q) {
 				if (!`${trip.ID} ${trip.NamaPegawai} ${trip.Tujuan} ${trip.Keperluan} ${trip.NoPolisi}`.toLowerCase().includes(q)) return false;
 			}
-			if (statusFilter !== "ALL") {
-				const lpj = calculateLpjReconciliation(trip, calculateTripTotals(dataset, trip.ID));
-				const isBal = lpj.isKasBalanced && lpj.isEtolBalanced;
-				if (statusFilter === "BALANCED" && !isBal) return false;
-				if (statusFilter === "UNBALANCED" && isBal) return false;
-			}
 			return true;
 		});
+		list.sort((a, b) => {
+			switch (sortBy) {
+				case "DATE_ASC": return (a.trip.TglBerangkat || "").localeCompare(b.trip.TglBerangkat || "");
+				case "EXPENSE_DESC": return b.totals.total - a.totals.total;
+				case "PANJAR_DESC": return parseNum(b.trip.UangPanjar) - parseNum(a.trip.UangPanjar);
+				default: return (b.trip.TglBerangkat || "").localeCompare(a.trip.TglBerangkat || "");
+			}
+		});
+		return list;
 	}, [
-		dataset,
+		enrichedTrips,
+		monthFilter,
+		statusFilter,
 		search,
-		statusFilter
+		sortBy
+	]);
+	const pagination = (0, import_react.useMemo)(() => paginateItems(filteredTrips, page, pageSize), [
+		filteredTrips,
+		page,
+		pageSize
 	]);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "space-y-4 sm:space-y-5 animate-view-in",
@@ -16535,32 +17005,79 @@ var TripsListView = ({ dataset, onOpenTrip, onNewTrip, onEditTrip, onDeleteTrip 
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 					type: "button",
 					onClick: onNewTrip,
-					className: "h-9 sm:h-10 px-3.5 sm:px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 active:scale-95 transition-all cursor-pointer",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-4 h-4" }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "sm:hidden",
-							children: "Baru"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "hidden sm:inline",
-							children: "Perjalanan Baru"
-						})
-					]
+					className: "hidden sm:inline-flex h-10 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold items-center justify-center gap-1.5 whitespace-nowrap shrink-0 active:scale-95 transition-all cursor-pointer",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Perjalanan Baru" })]
 				})]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex flex-col sm:flex-row gap-2.5 sm:gap-3",
+				className: "space-y-2.5",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "relative flex-1",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-						type: "text",
-						value: search,
-						onChange: (e) => setSearch(e.target.value),
-						placeholder: "Cari tujuan, pegawai, ID, atau no. polisi...",
-						"aria-label": "Cari perjalanan dinas",
-						className: "w-full h-10 pl-10 pr-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111827] text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-blue-600"
-					})]
+					className: "grid grid-cols-2 sm:grid-cols-12 gap-2.5",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "col-span-2 sm:col-span-6 relative",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								type: "text",
+								value: search,
+								onChange: (e) => {
+									setSearch(e.target.value);
+									setPage(1);
+								},
+								placeholder: "Cari tujuan, pegawai, ID, atau no. polisi...",
+								"aria-label": "Cari perjalanan dinas",
+								className: "w-full h-10 pl-10 pr-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111827] text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-blue-600"
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "col-span-1 sm:col-span-3",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+								"aria-label": "Filter bulan perjalanan",
+								value: monthFilter,
+								onChange: (e) => {
+									setMonthFilter(e.target.value);
+									setPage(1);
+								},
+								className: "w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111827] text-xs sm:text-sm text-slate-700 dark:text-slate-200 focus:outline-none focus:border-blue-600",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+									value: "ALL",
+									children: "Semua Periode"
+								}), monthOptions.map((m) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+									value: m.value,
+									children: m.label
+								}, m.value))]
+							})
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "col-span-1 sm:col-span-3",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+								"aria-label": "Urutkan perjalanan",
+								value: sortBy,
+								onChange: (e) => {
+									setSortBy(e.target.value);
+									setPage(1);
+								},
+								className: "w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111827] text-xs sm:text-sm text-slate-700 dark:text-slate-200 focus:outline-none focus:border-blue-600",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+										value: "DATE_DESC",
+										children: "Urut: Terbaru"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+										value: "DATE_ASC",
+										children: "Urut: Terlama"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+										value: "EXPENSE_DESC",
+										children: "Biaya Tertinggi"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+										value: "PANJAR_DESC",
+										children: "Panjar Tertinggi"
+									})
+								]
+							})
+						})
+					]
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 					className: "grid grid-cols-3 sm:inline-flex rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111827] p-1 w-full sm:w-auto",
 					children: [
@@ -16578,13 +17095,16 @@ var TripsListView = ({ dataset, onOpenTrip, onNewTrip, onEditTrip, onDeleteTrip 
 						}
 					].map((tab) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 						type: "button",
-						onClick: () => setStatusFilter(tab.id),
-						className: `h-8 px-2.5 sm:px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap text-center ${statusFilter === tab.id ? "bg-blue-600 text-white shadow-xs" : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"}`,
+						onClick: () => {
+							setStatusFilter(tab.id);
+							setPage(1);
+						},
+						className: `h-8 px-2.5 sm:px-3.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap text-center ${statusFilter === tab.id ? "bg-blue-600 text-white shadow-xs" : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"}`,
 						children: tab.label
 					}, tab.id))
 				})]
 			}),
-			filteredTrips.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			pagination.pageItems.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-8 sm:p-10 text-center space-y-3",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 					className: "text-sm text-slate-500 dark:text-slate-400",
@@ -16595,12 +17115,9 @@ var TripsListView = ({ dataset, onOpenTrip, onNewTrip, onEditTrip, onDeleteTrip 
 					className: "h-9 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 active:scale-95 transition-all cursor-pointer",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Tambah Perjalanan" })]
 				})]
-			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 				className: "grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4",
-				children: filteredTrips.map((trip) => {
-					const totals = calculateTripTotals(dataset, trip.ID);
-					const lpj = calculateLpjReconciliation(trip, totals);
-					const isBalanced = lpj.isKasBalanced && lpj.isEtolBalanced;
+				children: pagination.pageItems.map(({ trip, totals, isBalanced }) => {
 					const days = getTripDurationDays(trip.TglBerangkat, trip.TglKembali);
 					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-4 sm:p-5 flex flex-col justify-between gap-3.5 sm:gap-4 hover:border-slate-300 dark:hover:border-slate-700 transition-colors",
@@ -16713,7 +17230,26 @@ var TripsListView = ({ dataset, onOpenTrip, onNewTrip, onEditTrip, onDeleteTrip 
 						})]
 					}, trip.ID);
 				})
-			})
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PaginationBar, {
+				safePage: pagination.safePage,
+				totalPages: pagination.totalPages,
+				totalItems: pagination.totalItems,
+				startIndex: pagination.startIndex,
+				endIndex: pagination.endIndex,
+				pageSize,
+				pageSizeOptions: [
+					6,
+					9,
+					18,
+					36
+				],
+				itemLabel: "perjalanan",
+				onPageChange: setPage,
+				onPageSizeChange: (s) => {
+					setPageSize(s);
+					setPage(1);
+				}
+			})] })
 		]
 	});
 };
@@ -16722,6 +17258,8 @@ var UsersView = ({ users, currentUser, onAddUser, onEditUser, onToggleStatus, on
 	const [search, setSearch] = (0, import_react.useState)("");
 	const [filter, setFilter] = (0, import_react.useState)("ALL");
 	const [busyId, setBusyId] = (0, import_react.useState)(null);
+	const [page, setPage] = (0, import_react.useState)(1);
+	const [pageSize, setPageSize] = (0, import_react.useState)(10);
 	const stats = (0, import_react.useMemo)(() => {
 		let adminAktif = 0;
 		let userAktif = 0;
@@ -16756,6 +17294,11 @@ var UsersView = ({ users, currentUser, onAddUser, onEditUser, onToggleStatus, on
 		users,
 		search,
 		filter
+	]);
+	const pagination = (0, import_react.useMemo)(() => paginateItems(filteredUsers, page, pageSize), [
+		filteredUsers,
+		page,
+		pageSize
 	]);
 	const handleToggle = async (u) => {
 		setBusyId(u.ID);
@@ -16858,7 +17401,10 @@ var UsersView = ({ users, currentUser, onAddUser, onEditUser, onToggleStatus, on
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 						type: "text",
 						value: search,
-						onChange: (e) => setSearch(e.target.value),
+						onChange: (e) => {
+							setSearch(e.target.value);
+							setPage(1);
+						},
 						placeholder: "Cari nama lengkap, username, atau ID...",
 						"aria-label": "Cari pengguna",
 						className: "w-full h-10 pl-10 pr-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111827] text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-blue-600"
@@ -16884,7 +17430,10 @@ var UsersView = ({ users, currentUser, onAddUser, onEditUser, onToggleStatus, on
 						}
 					].map((tab) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 						type: "button",
-						onClick: () => setFilter(tab.id),
+						onClick: () => {
+							setFilter(tab.id);
+							setPage(1);
+						},
 						className: `h-8 px-2 sm:px-3 rounded-lg text-xs font-semibold whitespace-nowrap cursor-pointer transition-all text-center ${filter === tab.id ? "bg-blue-600 text-white shadow-xs" : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"}`,
 						children: tab.label
 					}, tab.id))
@@ -16920,11 +17469,11 @@ var UsersView = ({ users, currentUser, onAddUser, onEditUser, onToggleStatus, on
 						]
 					}) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", {
 						className: "divide-y divide-slate-100 dark:divide-slate-800/80 text-sm",
-						children: filteredUsers.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tr", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+						children: pagination.pageItems.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tr", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
 							colSpan: 5,
 							className: "py-10 text-center text-sm text-slate-500 dark:text-slate-400",
 							children: "Tidak ada akun pengguna yang cocok."
-						}) }) : filteredUsers.map((u) => {
+						}) }) : pagination.pageItems.map((u) => {
 							const isSelf = String(u.ID) === String(currentUser.ID);
 							const role = normalizeUserRole(u.Role);
 							const status = normalizeUserStatus(u.Status);
@@ -17023,10 +17572,10 @@ var UsersView = ({ users, currentUser, onAddUser, onEditUser, onToggleStatus, on
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 				className: "md:hidden space-y-2.5",
-				children: filteredUsers.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				children: pagination.pageItems.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 					className: "rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] p-8 text-center text-sm text-slate-500 dark:text-slate-400",
 					children: "Tidak ada akun pengguna yang cocok."
-				}) : filteredUsers.map((u) => {
+				}) : pagination.pageItems.map((u) => {
 					const isSelf = String(u.ID) === String(currentUser.ID);
 					const role = normalizeUserRole(u.Role);
 					const status = normalizeUserStatus(u.Status);
@@ -17111,6 +17660,25 @@ var UsersView = ({ users, currentUser, onAddUser, onEditUser, onToggleStatus, on
 						})]
 					}, u.ID);
 				})
+			}),
+			filteredUsers.length > 10 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PaginationBar, {
+				safePage: pagination.safePage,
+				totalPages: pagination.totalPages,
+				totalItems: pagination.totalItems,
+				startIndex: pagination.startIndex,
+				endIndex: pagination.endIndex,
+				pageSize,
+				pageSizeOptions: [
+					10,
+					25,
+					50
+				],
+				itemLabel: "pengguna",
+				onPageChange: setPage,
+				onPageSizeChange: (s) => {
+					setPageSize(s);
+					setPage(1);
+				}
 			})
 		]
 	});
@@ -17135,6 +17703,7 @@ function App() {
 	const [isLoggingOut, setIsLoggingOut] = (0, import_react.useState)(false);
 	const [activeView, setActiveView] = (0, import_react.useState)("dashboard");
 	const [selectedTripId, setSelectedTripId] = (0, import_react.useState)("");
+	const [tripStatusPreset, setTripStatusPreset] = (0, import_react.useState)("ALL");
 	const [toasts, setToasts] = (0, import_react.useState)([]);
 	const [tripModalOpen, setTripModalOpen] = (0, import_react.useState)(false);
 	const [editingTrip, setEditingTrip] = (0, import_react.useState)(null);
@@ -17392,7 +17961,10 @@ function App() {
 						setSelectedTripId(id);
 						setActiveView("trip-detail");
 					},
-					onNavigateTrips: () => setActiveView("trips"),
+					onNavigateTrips: (statusFilter) => {
+						setTripStatusPreset(statusFilter || "ALL");
+						setActiveView("trips");
+					},
 					onNavigateTransactions: () => setActiveView("transactions"),
 					onNewTrip: () => {
 						setEditingTrip(null);
@@ -17401,6 +17973,7 @@ function App() {
 				}),
 				activeView === "trips" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TripsListView, {
 					dataset,
+					initialStatusFilter: tripStatusPreset,
 					onOpenTrip: (id) => {
 						setSelectedTripId(id);
 						setActiveView("trip-detail");
@@ -17423,6 +17996,7 @@ function App() {
 				activeView === "trip-detail" && selectedTrip && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TripDetailView, {
 					trip: selectedTrip,
 					dataset,
+					onSelectTrip: (id) => setSelectedTripId(id),
 					onEditTrip: () => {
 						setEditingTrip(selectedTrip);
 						setTripModalOpen(true);
@@ -17534,7 +18108,7 @@ function App() {
 			onClose: () => setPreviewPhoto(null)
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-			className: "fixed bottom-20 lg:bottom-auto lg:top-4 right-0 lg:right-4 z-[60] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-3.5 lg:px-0",
+			className: "fixed bottom-[8.25rem] lg:bottom-auto lg:top-[4.5rem] right-0 lg:right-4 z-[60] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-3.5 lg:px-0",
 			children: toasts.map((toast) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 				role: "status",
 				className: `animate-toast-in pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-xs sm:text-sm font-medium ${toast.type === "error" ? "border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/90 text-rose-800 dark:text-rose-200" : toast.type === "success" ? "border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/90 text-emerald-800 dark:text-emerald-200" : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100"}`,
@@ -17633,6 +18207,7 @@ function App() {
     --color-amber-500: oklch(76.9% .188 70.08);
     --color-amber-600: oklch(66.6% .179 58.318);
     --color-amber-800: oklch(47.3% .137 46.201);
+    --color-amber-900: oklch(41.4% .112 45.904);
     --color-amber-950: oklch(27.9% .077 45.635);
     --color-emerald-50: oklch(97.9% .021 166.113);
     --color-emerald-200: oklch(90.5% .093 164.15);
@@ -17710,6 +18285,7 @@ function App() {
     --tracking-tight: -.025em;
     --tracking-wide: .025em;
     --tracking-wider: .05em;
+    --tracking-widest: .1em;
     --leading-tight: 1.25;
     --leading-snug: 1.375;
     --leading-relaxed: 1.625;
@@ -18099,6 +18675,10 @@ function App() {
     bottom: calc(var(--spacing) * 20);
   }
 
+  .bottom-\[8\.25rem\] {
+    bottom: 8.25rem;
+  }
+
   .left-0 {
     left: 0;
   }
@@ -18117,6 +18697,10 @@ function App() {
 
   .left-3\.5 {
     left: calc(var(--spacing) * 3.5);
+  }
+
+  .left-5 {
+    left: calc(var(--spacing) * 5);
   }
 
   .z-20 {
@@ -18428,6 +19012,10 @@ function App() {
     max-height: calc(var(--spacing) * 56);
   }
 
+  .max-h-64 {
+    max-height: calc(var(--spacing) * 64);
+  }
+
   .max-h-\[70dvh\] {
     max-height: 70dvh;
   }
@@ -18652,6 +19240,10 @@ function App() {
     rotate: -90deg;
   }
 
+  .rotate-180 {
+    rotate: 180deg;
+  }
+
   .transform {
     transform: var(--tw-rotate-x, ) var(--tw-rotate-y, ) var(--tw-rotate-z, ) var(--tw-skew-x, ) var(--tw-skew-y, );
   }
@@ -18782,6 +19374,10 @@ function App() {
 
   .gap-10 {
     gap: calc(var(--spacing) * 10);
+  }
+
+  .gap-12 {
+    gap: calc(var(--spacing) * 12);
   }
 
   :where(.space-y-0 > :not(:last-child)) {
@@ -19115,6 +19711,16 @@ function App() {
     background-color: var(--color-amber-50);
   }
 
+  .bg-amber-50\/80 {
+    background-color: #fffbebcc;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .bg-amber-50\/80 {
+      background-color: color-mix(in oklab, var(--color-amber-50) 80%, transparent);
+    }
+  }
+
   .bg-amber-500 {
     background-color: var(--color-amber-500);
   }
@@ -19275,16 +19881,6 @@ function App() {
 
   .bg-slate-950 {
     background-color: var(--color-slate-950);
-  }
-
-  .bg-slate-950\/50 {
-    background-color: #02061880;
-  }
-
-  @supports (color: color-mix(in lab, red, red)) {
-    .bg-slate-950\/50 {
-      background-color: color-mix(in oklab, var(--color-slate-950) 50%, transparent);
-    }
   }
 
   .bg-slate-950\/65 {
@@ -19521,6 +20117,14 @@ function App() {
     padding-top: calc(var(--spacing) * 5);
   }
 
+  .pt-10 {
+    padding-top: calc(var(--spacing) * 10);
+  }
+
+  .pr-3 {
+    padding-right: calc(var(--spacing) * 3);
+  }
+
   .pr-4 {
     padding-right: calc(var(--spacing) * 4);
   }
@@ -19535,10 +20139,6 @@ function App() {
 
   .pb-0 {
     padding-bottom: 0;
-  }
-
-  .pb-0\.5 {
-    padding-bottom: calc(var(--spacing) * .5);
   }
 
   .pb-1 {
@@ -19567,6 +20167,10 @@ function App() {
 
   .pl-3\.5 {
     padding-left: calc(var(--spacing) * 3.5);
+  }
+
+  .pl-8 {
+    padding-left: calc(var(--spacing) * 8);
   }
 
   .pl-10 {
@@ -19702,6 +20306,11 @@ function App() {
     letter-spacing: var(--tracking-wider);
   }
 
+  .tracking-widest {
+    --tw-tracking: var(--tracking-widest);
+    letter-spacing: var(--tracking-widest);
+  }
+
   .text-balance {
     text-wrap: balance;
   }
@@ -19724,6 +20333,10 @@ function App() {
 
   .text-amber-800 {
     color: var(--color-amber-800);
+  }
+
+  .text-amber-900 {
+    color: var(--color-amber-900);
   }
 
   .text-blue-600 {
@@ -19852,6 +20465,26 @@ function App() {
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
 
+  .shadow-blue-600 {
+    --tw-shadow-color: oklch(54.6% .245 262.881);
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .shadow-blue-600 {
+      --tw-shadow-color: color-mix(in oklab, var(--color-blue-600) var(--tw-shadow-alpha), transparent);
+    }
+  }
+
+  .shadow-blue-600\/30 {
+    --tw-shadow-color: #155dfc4d;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .shadow-blue-600\/30 {
+      --tw-shadow-color: color-mix(in oklab, color-mix(in oklab, var(--color-blue-600) 30%, transparent) var(--tw-shadow-alpha), transparent);
+    }
+  }
+
   .outline {
     outline-style: var(--tw-outline-style);
     outline-width: 1px;
@@ -19911,9 +20544,20 @@ function App() {
     transition-duration: var(--tw-duration, var(--default-transition-duration));
   }
 
+  .transition-transform {
+    transition-property: transform, translate, scale, rotate;
+    transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+    transition-duration: var(--tw-duration, var(--default-transition-duration));
+  }
+
   .duration-150 {
     --tw-duration: .15s;
     transition-duration: .15s;
+  }
+
+  .duration-200 {
+    --tw-duration: .2s;
+    transition-duration: .2s;
   }
 
   .ease-in-out {
@@ -20110,14 +20754,6 @@ function App() {
   }
 
   @media (min-width: 40rem) {
-    .sm\:top-4 {
-      top: calc(var(--spacing) * 4);
-    }
-
-    .sm\:right-4 {
-      right: calc(var(--spacing) * 4);
-    }
-
     .sm\:col-span-1 {
       grid-column: span 1 / span 1;
     }
@@ -20140,6 +20776,10 @@ function App() {
 
     .sm\:my-5 {
       margin-block: calc(var(--spacing) * 5);
+    }
+
+    .sm\:mt-0 {
+      margin-top: 0;
     }
 
     .sm\:mt-1 {
@@ -20250,6 +20890,10 @@ function App() {
       justify-content: flex-end;
     }
 
+    .sm\:justify-start {
+      justify-content: flex-start;
+    }
+
     .sm\:gap-3 {
       gap: calc(var(--spacing) * 3);
     }
@@ -20286,13 +20930,38 @@ function App() {
       margin-block-end: calc(calc(var(--spacing) * 6) * calc(1 - var(--tw-space-y-reverse)));
     }
 
+    .sm\:self-auto {
+      align-self: auto;
+    }
+
     .sm\:rounded-2xl {
       border-radius: var(--radius-2xl);
+    }
+
+    .sm\:rounded-xl {
+      border-radius: var(--radius-xl);
+    }
+
+    .sm\:border-0 {
+      border-style: var(--tw-border-style);
+      border-width: 0;
     }
 
     .sm\:border-t-0 {
       border-top-style: var(--tw-border-style);
       border-top-width: 0;
+    }
+
+    .sm\:bg-transparent {
+      background-color: #0000;
+    }
+
+    .sm\:bg-white {
+      background-color: var(--color-white);
+    }
+
+    .sm\:p-0 {
+      padding: 0;
     }
 
     .sm\:p-4 {
@@ -20323,6 +20992,10 @@ function App() {
       padding-inline: calc(var(--spacing) * 3);
     }
 
+    .sm\:px-3\.5 {
+      padding-inline: calc(var(--spacing) * 3.5);
+    }
+
     .sm\:px-4 {
       padding-inline: calc(var(--spacing) * 4);
     }
@@ -20337,6 +21010,10 @@ function App() {
 
     .sm\:px-8 {
       padding-inline: calc(var(--spacing) * 8);
+    }
+
+    .sm\:py-3 {
+      padding-block: calc(var(--spacing) * 3);
     }
 
     .sm\:py-3\.5 {
@@ -20450,6 +21127,10 @@ function App() {
       top: calc(var(--spacing) * 4);
     }
 
+    .lg\:top-\[4\.5rem\] {
+      top: 4.5rem;
+    }
+
     .lg\:right-4 {
       right: calc(var(--spacing) * 4);
     }
@@ -20468,6 +21149,10 @@ function App() {
 
     .lg\:col-span-2 {
       grid-column: span 2 / span 2;
+    }
+
+    .lg\:col-span-4 {
+      grid-column: span 4 / span 4;
     }
 
     .lg\:col-span-5 {
@@ -20715,6 +21400,16 @@ function App() {
     background-color: oklab(21.0084% -.00295345 -.031625 / .95);
   }
 
+  .dark\:bg-amber-950\/30:where(.dark, .dark *) {
+    background-color: #4619014d;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .dark\:bg-amber-950\/30:where(.dark, .dark *) {
+      background-color: color-mix(in oklab, var(--color-amber-950) 30%, transparent);
+    }
+  }
+
   .dark\:bg-amber-950\/40:where(.dark, .dark *) {
     background-color: #46190166;
   }
@@ -20955,6 +21650,10 @@ function App() {
     stroke: #111827;
   }
 
+  .dark\:text-amber-200:where(.dark, .dark *) {
+    color: var(--color-amber-200);
+  }
+
   .dark\:text-amber-300:where(.dark, .dark *) {
     color: var(--color-amber-300);
   }
@@ -21044,6 +21743,10 @@ function App() {
   }
 
   @media (hover: hover) {
+    .dark\:hover\:border-blue-500:where(.dark, .dark *):hover {
+      border-color: var(--color-blue-500);
+    }
+
     .dark\:hover\:border-rose-800:where(.dark, .dark *):hover {
       border-color: var(--color-rose-800);
     }
@@ -21171,13 +21874,23 @@ function App() {
     border-color: var(--color-blue-500);
   }
 
-  .dark\:active\:bg-slate-800\/60:where(.dark, .dark *):active {
-    background-color: #1d293d99;
+  @media (min-width: 40rem) {
+    .sm\:dark\:bg-\[\#111827\]:where(.dark, .dark *) {
+      background-color: #111827;
+    }
+
+    .sm\:dark\:bg-transparent:where(.dark, .dark *) {
+      background-color: #0000;
+    }
   }
 
-  @supports (color: color-mix(in lab, red, red)) {
-    .dark\:active\:bg-slate-800\/60:where(.dark, .dark *):active {
-      background-color: color-mix(in oklab, var(--color-slate-800) 60%, transparent);
+  @media print {
+    .print\:block {
+      display: block;
+    }
+
+    .print\:grid {
+      display: grid;
     }
   }
 }
